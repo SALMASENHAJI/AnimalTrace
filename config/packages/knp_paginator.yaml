@@ -1,0 +1,4 @@
+knp_paginator:
+    template:
+        # Utilise ce template pour le look Bootstrap 5 (bleu et blanc)
+        pagination: '@KnpPaginator/Pagination/bootstrap_v5_pagination.html.twig'

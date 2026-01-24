@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des membres 🐾{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-center"><i class="fas fa-users text-primary me-2"></i>Membres de la communauté</h2>
+
+    <div class="row">
+        {% for user in users %}
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm border-0 rounded-4 overflow-hidden h-100">
+                    <div class="card-body text-center p-4">
+                        
+                        {# --- PHOTO DE PROFIL DYNAMIQUE --- #}
+                        <div class="mx-auto mb-3" style="width: 80px; height: 80px;">
+                            {% if user.profilePicture %}
+                                <img src="{{ asset('uploads/profiles/' ~ user.profilePicture) }}" 
+                                     class="rounded-circle shadow-sm border" 
+                                     style="width: 80px; height: 80px; object-fit: cover;" 
+                                     alt="Photo de {{ user.pseudo }}">
+                            {% else %}
+                                <img src="https://ui-avatars.com/api/?name={{ user.pseudo }}&size=80&background=random" 
+                                     class="rounded-circle shadow-sm" 
+                                     alt="Avatar {{ user.pseudo }}">
+                            {% endif %}
+                        </div>
+                        
+                        <h5 class="card-title fw-bold mb-1">{{ user.pseudo }}</h5>
+                        <p class="text-muted small mb-3">Membre depuis le {{ user.createdAt|date('d/m/Y') }}</p>
+                        
+                        <div class="d-flex justify-content-around border-top pt-3">
+                            <div class="text-center">
+                                <span class="d-block fw-bold">{{ user.posts|length }}</span>
+                                <small class="text-muted">Posts</small>
+                            </div>
+                            <div class="text-center">
+                                <span class="d-block fw-bold">{{ user.comments|length }}</span>
+                                <small class="text-muted">Comms</small>
+                            </div>
+                        </div>
+
+                        {# LE LIEN CRUCIAL #}
+                        <div class="mt-4">
+                            <a href="{{ path('app_user_profile', {'pseudo': user.pseudo}) }}" class="btn btn-outline-primary rounded-pill px-4">
+                                Voir le profil
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12 text-center py-5">
+                <div class="alert alert-light border rounded-4 shadow-sm">
+                    <i class="fas fa-user-slash fa-2x text-muted mb-3 d-block"></i>
+                    <p class="text-muted mb-0">Aucun membre n'a encore rejoint l'aventure.</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

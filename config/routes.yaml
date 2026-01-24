@@ -1,11 +1,110 @@
-# yaml-language-server: $schema=../vendor/symfony/routing/Loader/schema/routing.schema.json
+app_home:
+    path: /
+    controller: App\Controller\HomeController::index
 
-# This file is the entry point to configure the routes of your app.
-# Methods with the #[Route] attribute are automatically imported.
-# See also https://symfony.com/doc/current/routing.html
+app_post_index:
+    path: /post/
+    controller: App\Controller\PostController::index
 
-# To list all registered routes, run the following command:
-#   bin/console debug:router
+app_post_new:
+    path: /post/new
+    controller: App\Controller\PostController::new
 
-controllers:
-    resource: routing.controllers
+app_post_show:
+    path: /post/{id}
+    controller: App\Controller\PostController::show
+    requirements:
+        id: '\d+'
+
+app_post_edit:
+    path: /post/{id}/edit
+    controller: App\Controller\PostController::edit
+    requirements:
+        id: '\d+'
+    methods: [GET, POST]
+
+app_post_delete:
+    path: /post/{id}/delete
+    controller: App\Controller\PostController::delete
+    methods: [POST]
+    requirements:
+        id: '\d+'
+
+app_post_like:
+    path: /post/{id}/like
+    controller: App\Controller\PostController::like
+    methods: [GET]
+
+app_comment_add:
+    path: /post/{id}/comment
+    controller: App\Controller\PostController::addComment
+    methods: [POST]
+
+app_user_profile:
+    path: /profile/{pseudo}
+    controller: App\Controller\UserController::show
+    methods: [GET]
+
+app_user_index:
+    path: /users
+    controller: App\Controller\UserController::index
+    methods: [GET]
+
+app_login:
+    path: /login
+    controller: App\Controller\SecurityController::login
+
+app_logout:
+    path: /logout
+    controller: App\Controller\SecurityController::logout
+
+app_register:
+    path: /register
+    controller: App\Controller\RegistrationController::register
+
+app_user_follow:
+    path: /user/follow/{id}
+    controller: App\Controller\UserController::follow
+
+app_post_feed:
+    path: /mon-entourage
+    controller: App\Controller\PostController::feed
+
+app_notifications:
+    path: /notifications
+    controller: App\Controller\NotificationController::index
+
+app_notification_delete:
+    path: /notification/delete/{id}
+    controller: App\Controller\NotificationController::delete
+
+# config/routes.yaml
+
+app_notifications_clear_all:
+    path: /notifications/clear-all
+    controller: App\Controller\NotificationController::clearAll
+    methods: [GET]
+
+# Configuration manuelle des routes de profil
+app_user_edit_profile:
+    path: /settings/profile
+    controller: App\Controller\UserController::editProfile
+
+app_user_delete_photo:
+    path: /settings/profile/delete-photo
+    controller: App\Controller\UserController::deletePhoto
+
+# --- Nouvelles routes pour les interactions ---
+
+app_comment_delete:
+    path: /comment/delete/{id}
+    controller: App\Controller\PostController::deleteComment
+    methods: [POST]
+
+app_post_unlike:
+    path: /post/unlike/{id}
+    controller: App\Controller\PostController::unlike
+    methods: [GET]
+
+
+

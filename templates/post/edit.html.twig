@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier le post{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 p-4">
+                <h2 class="mb-4"><i class="fas fa-edit text-warning me-2"></i>Modifier ma publication</h2>
+                
+                {{ form_start(form) }}
+                    {{ form_widget(form) }}
+                    <div class="mt-4">
+                        <button class="btn btn-primary rounded-pill px-4">Enregistrer les modifications</button>
+                        <a href="{{ path('app_post_show', {'id': post.id}) }}" class="btn btn-link text-muted">Annuler</a>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

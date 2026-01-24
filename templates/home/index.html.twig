@@ -1,0 +1,98 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - AnimalTrace{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="jumbotron text-center bg-light p-5 shadow-sm rounded mb-5">
+        <h1 class="display-4">Bienvenue sur AnimalTrace 🐾</h1>
+        <p class="lead">Partagez vos moments préférés avec vos animaux de compagnie.</p>
+        <hr class="my-4">
+        {% if not app.user %}
+            <a class="btn btn-primary btn-lg" href="{{ path('app_register') }}" role="button">Rejoindre la communauté</a>
+        {% else %}
+            <p>Heureux de vous revoir, <strong>{{ app.user.pseudo }}</strong> !</p>
+        {% endif %}
+    </div>
+
+    <h2 class="mb-4 text-center text-primary fw-bold">Dernières publications</h2>
+
+    <div class="row">
+        {% for post in posts %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+                    
+                    {# --- EN-TÊTE DE LA CARTE : INFOS AUTEUR --- #}
+                    <div class="card-header bg-white border-0 py-3 d-flex align-items-center">
+                        {% if post.author %}
+                            <a href="{{ path('app_user_profile', {'pseudo': post.author.pseudo}) }}">
+                                {% if post.author.profilePicture %}
+                                    <img src="{{ asset('uploads/profiles/' ~ post.author.profilePicture) }}" 
+                                         class="rounded-circle me-2" 
+                                         style="width: 35px; height: 35px; object-fit: cover;" 
+                                         alt="{{ post.author.pseudo }}">
+                                {% else %}
+                                    <img src="https://ui-avatars.com/api/?name={{ post.author.pseudo|url_encode }}&size=35&background=random" 
+                                         class="rounded-circle me-2" 
+                                         alt="{{ post.author.pseudo }}">
+                                {% endif %}
+                            </a>
+                            <div class="lh-1">
+                                <a href="{{ path('app_user_profile', {'pseudo': post.author.pseudo}) }}" class="text-decoration-none text-dark fw-bold small">
+                                    {{ post.author.pseudo }}
+                                </a>
+                                <br>
+                                <small class="text-muted" style="font-size: 0.7rem;">{{ post.date|date('d/m/Y') }}</small>
+                            </div>
+                        {% else %}
+                            <div class="d-flex align-items-center">
+                                <img src="https://ui-avatars.com/api/?name=A&size=35" class="rounded-circle me-2" alt="Anonyme">
+                                <small class="text-muted fw-bold">Anonyme</small>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {# Image du post #}
+                    {% if post.imageName %}
+                        <a href="{{ path('app_post_show', {'id': post.id}) }}">
+                            <img src="{{ asset('images/posts/' ~ post.imageName) }}" class="card-img" alt="Animal" style="height: 250px; object-fit: cover; border-radius: 0;">
+                        </a>
+                    {% else %}
+                        <img src="https://via.placeholder.com/400x250?text=Pas+d'image" class="card-img" alt="Placeholder">
+                    {% endif %}
+
+                    <div class="card-body">
+                        {# Correction : post.description ou post.content selon ton entité #}
+                        <p class="card-text text-dark">{{ post.description|default(post.content|default(''))|slice(0, 80) }}...</p>
+                    </div>
+
+                    <div class="card-footer bg-white border-0 d-flex justify-content-between align-items-center pb-3">
+                        <div class="btn-group">
+                            {# BOUTON LIKE : Attention, si likes est un nombre, retire |length #}
+                            <a href="{{ path('app_post_like', {'id': post.id}) }}" class="btn btn-sm btn-outline-danger rounded-pill px-3 me-2">
+                                <i class="far fa-heart me-1"></i> {{ post.likes|default(0) }}
+                            </a>
+                            
+                            {# BOUTON VOIR #}
+                            <a href="{{ path('app_post_show', {'id': post.id}) }}" class="btn btn-sm btn-primary rounded-pill px-3">
+                                Voir
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12 text-center py-5">
+                <div class="alert alert-info border-0 shadow-sm rounded-4">
+                    <i class="fas fa-info-circle me-2"></i> Aucune publication pour le moment.
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {# --- AJOUT DE LA BARRE DE PAGINATION ICI --- #}
+    <div class="navigation d-flex justify-content-center my-5">
+        {{ knp_pagination_render(posts) }}
+    </div>
+</div>
+{% endblock %}

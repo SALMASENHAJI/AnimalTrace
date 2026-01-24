@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription - AnimalTrace{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="card-title mb-0">Créer un compte</h3>
+                </div>
+                <div class="card-body p-4">
+                    
+                    {# Affichage des erreurs globales du formulaire #}
+                    {{ form_errors(registrationForm) }}
+
+                    {{ form_start(registrationForm) }}
+                        
+                        <div class="mb-3">
+                            {{ form_label(registrationForm.pseudo, 'Nom d’utilisateur (Pseudo)') }}
+                            {{ form_widget(registrationForm.pseudo, {'attr': {'class': 'form-control', 'placeholder': 'Ex: ChatPotté'}}) }}
+                            {{ form_errors(registrationForm.pseudo) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(registrationForm.email, 'Adresse Email') }}
+                            {{ form_widget(registrationForm.email, {'attr': {'class': 'form-control', 'placeholder': 'nom@exemple.com'}}) }}
+                            {{ form_errors(registrationForm.email) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(registrationForm.plainPassword, 'Mot de passe') }}
+                            {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(registrationForm.plainPassword) }}
+                            <small class="text-muted">Minimum 6 caractères.</small>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            {{ form_widget(registrationForm.agreeTerms, {'attr': {'class': 'form-check-input'}}) }}
+                            {{ form_label(registrationForm.agreeTerms, 'J’accepte les conditions d’utilisation', {'label_attr': {'class': 'form-check-label'}}) }}
+                            {{ form_errors(registrationForm.agreeTerms) }}
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">S'inscrire</button>
+                        </div>
+
+                    {{ form_end(registrationForm) }}
+
+                </div>
+                <div class="card-footer text-center">
+                    <p class="mb-0">Déjà inscrit ? <a href="{{ path('app_login') }}">Connectez-vous ici</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Post{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0 text-center">🐾 Créer une nouvelle publication</h5>
+                </div>
+                <div class="card-body p-4">
+                    {{ form_start(form) }}
+                        
+                        {# On utilise 'description' car c'est le nom dans ton PostType #}
+                        <div class="mb-3">
+                            {{ form_row(form.description, {
+                                'attr': {'class': 'form-control'}
+                            }) }}
+                        </div>
+
+                        {# On utilise 'imageFile' pour l'upload VichUploader #}
+                        <div class="mb-4">
+                            {{ form_row(form.imageFile, {
+                                'attr': {'class': 'form-control'}
+                            }) }}
+                        </div>
+                        
+                        <hr>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{{ path('app_home') }}" class="text-muted">
+                                <i class="fas fa-arrow-left"></i> Retour
+                            </a>
+                            <button type="submit" class="btn btn-success px-5 shadow-sm">
+                                Publier maintenant
+                            </button>
+                        </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

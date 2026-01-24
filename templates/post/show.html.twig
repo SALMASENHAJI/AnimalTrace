@@ -1,0 +1,169 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Publication de {{ post.author.pseudo }}{% endblock %}
+
+{% block body %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            {# --- CARTE PRINCIPALE DU POST --- #}
+            <div class="card shadow border-0 rounded-4 overflow-hidden mb-4">
+                
+                {# HEADER : Infos Auteur & Options Propriétaire #}
+                <div class="card-header bg-white border-0 py-3 d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <a href="{{ path('app_user_profile', {'pseudo': post.author.pseudo}) }}">
+                            {% if post.author.profilePicture %}
+                                <img src="{{ asset('uploads/profiles/' ~ post.author.profilePicture) }}" 
+                                     class="rounded-circle me-3 shadow-sm" 
+                                     style="width: 50px; height: 50px; object-fit: cover;" 
+                                     alt="{{ post.author.pseudo }}">
+                            {% else %}
+                                <img src="https://ui-avatars.com/api/?name={{ post.author.pseudo }}&size=50&background=random" 
+                                     class="rounded-circle me-3 shadow-sm" 
+                                     alt="{{ post.author.pseudo }}">
+                            {% endif %}
+                        </a>
+                        <div>
+                            <h6 class="mb-0 fw-bold text-dark">{{ post.author.pseudo }}</h6>
+                            <small class="text-muted"><i class="far fa-clock me-1"></i>{{ post.date|date('d/m/Y à H:i') }}</small>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center">
+                        {# OPTIONS MODIFIER / SUPPRIMER (Seulement pour le propriétaire) #}
+                        {% if app.user == post.author %}
+                            <div class="dropdown me-2">
+                                <button class="btn btn-light btn-sm rounded-circle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+                                    <li>
+                                        <a class="dropdown-item text-primary" href="{{ path('app_post_edit', {'id': post.id}) }}">
+                                            <i class="fas fa-edit me-2"></i>Modifier le post
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <form method="post" action="{{ path('app_post_delete', {'id': post.id}) }}" onsubmit="return confirm('Supprimer définitivement cette publication ?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ post.id) }}">
+                                            <button class="dropdown-item text-danger">
+                                                <i class="fas fa-trash-alt me-2"></i>Supprimer le post
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        {% endif %}
+                        <span class="badge bg-light text-primary rounded-pill px-3">Publication</span>
+                    </div>
+                </div>
+
+                {# IMAGE DU POST #}
+                {% if post.imageName %}
+                    <img src="{{ vich_uploader_asset(post, 'imageFile') }}" class="img-fluid w-100" alt="Image de {{ post.author.pseudo }}" style="max-height: 600px; object-fit: contain; background-color: #f8f9fa;">
+                {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center" style="height: 300px;">
+                        <i class="fas fa-paw fa-5x text-secondary opacity-25"></i>
+                    </div>
+                {% endif %}
+
+                <div class="card-body p-4">
+                    {# DESCRIPTION #}
+                    <p class="card-text fs-5 text-dark mb-4">
+                        {{ post.description }}
+                    </p>
+
+                    {# ACTIONS : LIKES, UNLIKE & PARTAGER #}
+                    <div class="d-flex align-items-center border-top border-bottom py-3 mb-4">
+                        <div class="btn-group me-3" role="group">
+                            <a href="{{ path('app_post_like', {'id': post.id}) }}" class="btn btn-outline-danger rounded-start-pill px-4">
+                                <i class="fas fa-heart me-2"></i>{{ post.likes|default(0) }}
+                            </a>
+                            <a href="{{ path('app_post_unlike', {'id': post.id}) }}" class="btn btn-outline-secondary rounded-end-pill px-3" title="Retirer mon j'aime">
+                                <i class="fas fa-minus"></i>
+                            </a>
+                        </div>
+
+                        {# BOUTON PARTAGER #}
+                        <button class="btn btn-outline-primary rounded-pill px-4 me-auto" onclick="copyToClipboard()">
+                            <i class="fas fa-share me-2"></i>Partager
+                        </button>
+
+                        <span class="text-muted small">
+                            <i class="fas fa-comment-alt me-2"></i>{{ post.comments|length }} commentaires
+                        </span>
+                    </div>
+
+                    {# --- SECTION COMMENTAIRES --- #}
+                    <h5 class="fw-bold mb-4">Commentaires</h5>
+
+                    {% for comment in post.comments %}
+                        <div class="d-flex mb-4">
+                            <a href="{{ path('app_user_profile', {'pseudo': comment.author.pseudo}) }}" class="flex-shrink-0">
+                                {% if comment.author.profilePicture %}
+                                    <img src="{{ asset('uploads/profiles/' ~ comment.author.profilePicture) }}" 
+                                         class="rounded-circle me-3 shadow-sm" 
+                                         style="width: 40px; height: 40px; object-fit: cover;">
+                                {% else %}
+                                    <img src="https://ui-avatars.com/api/?name={{ comment.author.pseudo }}&size=40&background=random" 
+                                         class="rounded-circle me-3 shadow-sm">
+                                {% endif %}
+                            </a>
+                            <div class="flex-grow-1 bg-light p-3 rounded-4 position-relative">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold text-dark small">{{ comment.author.pseudo }}</span>
+                                    <div class="d-flex align-items-center">
+                                        <small class="text-muted me-2" style="font-size: 0.7rem;">{{ comment.createdAt|date('d/m/Y') }}</small>
+                                        
+                                        {# SUPPRIMER COMMENTAIRE #}
+                                        {% if app.user and comment.author == app.user %}
+                                            <form method="post" action="{{ path('app_comment_delete', {'id': comment.id}) }}" onsubmit="return confirm('Supprimer ce commentaire ?');">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete_comment' ~ comment.id) }}">
+                                                <button type="submit" class="btn btn-sm text-danger p-0 border-0">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <p class="mb-0 text-secondary small">{{ comment.content }}</p>
+                            </div>
+                        </div>
+                    {% else %}
+                        <p class="text-muted italic small">Soyez le premier à laisser un commentaire !</p>
+                    {% endfor %}
+
+                    {# --- FORMULAIRE COMMENTAIRE --- #}
+                    {% if app.user %}
+                        <div class="mt-5 border-top pt-4">
+                            <h6 class="fw-bold mb-3">Laisser un commentaire</h6>
+                            {% if commentForm is defined %}
+                                {{ form_start(commentForm) }}
+                                    {{ form_widget(commentForm.content, {'attr': {'class': 'form-control rounded-4 mb-3', 'placeholder': 'Votre message...', 'rows': '3'}}) }}
+                                    <button type="submit" class="btn btn-primary rounded-pill px-4">Envoyer</button>
+                                {{ form_end(commentForm) }}
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="text-center">
+                <a href="{{ path('app_home') }}" class="btn btn-link text-secondary text-decoration-none">
+                    <i class="fas fa-arrow-left me-2"></i>Retour au fil d'actualité
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# SCRIPT POUR LE BOUTON PARTAGER (Copie le lien) #}
+<script>
+function copyToClipboard() {
+    const url = window.location.href;
+    navigator.clipboard.writeText(url).then(() => {
+        alert("Lien de la publication copié dans le presse-papier !");
+    });
+}
+</script>
+{% endblock %}

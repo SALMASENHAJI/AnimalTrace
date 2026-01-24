@@ -1,0 +1,104 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Notifications{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            
+            {# Messages Flash pour confirmer les actions #}
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ label == 'info' ? 'primary' : label }} alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 fw-bold m-0 text-dark"><i class="fas fa-bell text-primary me-2"></i>Mes Notifications</h1>
+                <div>
+                    <span class="badge bg-primary rounded-pill me-2">{{ notifications|length }} au total</span>
+                    {% if notifications is not empty %}
+                        <a href="{{ path('app_notifications_clear_all') }}" 
+                           class="btn btn-sm btn-outline-danger rounded-pill shadow-sm"
+                           onclick="return confirm('Voulez-vous vraiment vider votre liste de notifications ?')">
+                           <i class="fas fa-trash-sweep me-1"></i> Tout effacer
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if notifications is empty %}
+                <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+                    <div class="mb-3">
+                        <i class="fas fa-bell-slash fa-3x text-light" style="color: #dee2e6 !important;"></i>
+                    </div>
+                    <p class="text-muted fs-5">Vous n'avez aucune notification pour le moment.</p>
+                    <a href="{{ path('app_home') }}" class="btn btn-primary btn-sm rounded-pill px-4">Retour à l'accueil</a>
+                </div>
+            {% else %}
+                <div class="list-group shadow-sm rounded-4 overflow-hidden border-0 bg-white">
+                    {% for notification in notifications %}
+                        <div class="list-group-item list-group-item-action border-0 border-bottom p-3 d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                
+                                {# Icône dynamique #}
+                                <div class="position-relative bg-light rounded-circle p-2 me-3 text-center d-flex align-items-center justify-content-center" style="min-width: 48px; min-height: 48px;">
+                                    {% if not notification.isRead %}
+                                        <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle" title="Nouvelle notification"></span>
+                                    {% endif %}
+
+                                    {% if 'abonné' in notification.message|lower %}
+                                        <i class="fas fa-user-plus text-primary"></i>
+                                    {% elseif 'aimé' in notification.message|lower or 'like' in notification.message|lower %}
+                                        <i class="fas fa-heart text-danger"></i>
+                                    {% elseif 'commenté' in notification.message|lower %}
+                                        <i class="fas fa-comment text-info"></i>
+                                    {% else %}
+                                        <i class="fas fa-bell text-secondary"></i>
+                                    {% endif %}
+                                </div>
+
+                                <div>
+                                    <p class="mb-0 {{ not notification.isRead ? 'fw-bold text-dark' : 'text-secondary' }}">
+                                        {{ notification.message }}
+                                    </p>
+                                    <small class="text-muted">
+                                        <i class="far fa-clock me-1"></i>{{ notification.createdAt|date('d/m/Y H:i') }}
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            {# Bouton Supprimer l'unité #}
+                            <a href="{{ path('app_notification_delete', {'id': notification.id}) }}" 
+                               class="btn btn-light btn-sm rounded-circle hover-danger" 
+                               style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;"
+                               title="Supprimer cette notification">
+                                <i class="fas fa-trash-alt fa-sm"></i>
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-danger:hover {
+        background-color: #fee2e2 !important;
+        color: #dc3545 !important;
+        transition: all 0.2s ease-in-out;
+    }
+    .list-group-item {
+        transition: background-color 0.2s;
+        border-color: #f1f1f1 !important;
+    }
+    .list-group-item:hover {
+        background-color: #fcfcfc;
+    }
+</style>
+{% endblock %}

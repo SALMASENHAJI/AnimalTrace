@@ -1,0 +1,138 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - AnimalTrace 🐾{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h1 class="fw-bold text-dark">Dernières publications</h1>
+        <a href="{{ path('app_post_new') }}" class="btn btn-primary rounded-pill shadow-sm">
+            <i class="fas fa-plus-circle me-1"></i> Créer un post
+        </a>
+    </div>
+
+    {# --- GRILLE DES POSTS --- #}
+    <div class="row g-4">
+        {% for post in posts %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden hover-shadow transition">
+                    
+                    {# Image du Post #}
+                    <div class="position-relative">
+                        <a href="{{ path('app_post_show', {'id': post.id}) }}">
+                            {% if post.imageName %}
+                                <img src="{{ vich_uploader_asset(post, 'imageFile') }}" class="card-img-top" alt="Animal" style="height: 250px; object-fit: cover;">
+                            {% else %}
+                                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                                    <i class="fas fa-paw fa-4x text-secondary opacity-25"></i>
+                                </div>
+                            {% endif %}
+                        </a>
+                        
+                        {# --- BADGE AUTEUR CLIQUABLE --- #}
+                        {% if post.author %}
+                        <a href="{{ path('app_user_profile', {'pseudo': post.author.pseudo}) }}" class="position-absolute top-0 start-0 m-3 text-decoration-none author-link">
+                            <span class="badge bg-dark bg-opacity-75 p-1 pe-3 rounded-pill d-flex align-items-center">
+                                {% if post.author.profilePicture %}
+                                    <img src="{{ asset('uploads/profiles/' ~ post.author.profilePicture) }}" 
+                                         class="rounded-circle me-2" 
+                                         style="width: 25px; height: 25px; object-fit: cover;" 
+                                         alt="{{ post.author.pseudo }}">
+                                {% else %}
+                                    <img src="https://ui-avatars.com/api/?name={{ post.author.pseudo|url_encode }}&size=25&background=random" 
+                                         class="rounded-circle me-2" 
+                                         alt="{{ post.author.pseudo }}">
+                                {% endif %}
+                                <span class="text-white small">@{{ post.author.pseudo }}</span>
+                            </span>
+                        </a>
+                        {% endif %}
+                    </div>
+
+                    <div class="card-body">
+                        <p class="card-text text-secondary">
+                            {{ (post.description|default(post.content|default('')))|u.truncate(100, '...') }}
+                        </p>
+                    </div>
+
+                    <div class="card-footer bg-white border-0 pb-3 d-flex justify-content-between align-items-center">
+                        <div class="btn-group">
+                            {# Bouton Like #}
+                            <a href="{{ path('app_post_like', {'id': post.id}) }}" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                <i class="fas fa-heart me-1"></i> {{ post.likes|default(0) }}
+                            </a>
+                            
+                            {# Bouton Voir #}
+                            <a href="{{ path('app_post_show', {'id': post.id}) }}" class="btn btn-outline-primary btn-sm rounded-pill px-3 ms-2">
+                                <i class="fas fa-comment me-1"></i> {{ post.comments|length }}
+                            </a>
+
+                            {# --- ACTIONS PROPRIÉTAIRE (Modif / Suppr) --- #}
+                            {% if app.user and post.author and app.user.id == post.author.id %}
+                                {# Bouton Modifier #}
+                                <a href="{{ path('app_post_edit', {'id': post.id}) }}" class="btn btn-outline-warning btn-sm rounded-pill px-3 ms-2">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+
+                                {# Bouton Supprimer avec validation #}
+                                <form method="post" action="{{ path('app_post_delete', {'id': post.id}) }}" style="display:inline-block;" onsubmit="return confirm('Est-ce que vous voulez vraiment supprimer ce post ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ post.id) }}">
+                                    <button class="btn btn-outline-secondary btn-sm rounded-pill px-3 ms-2">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                        <small class="text-muted small italic">{{ post.date|date('d/m/Y') }}</small>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-ghost fa-3x text-muted mb-3"></i>
+                <p class="text-muted fs-5">Aucun post n'a été publié pour le moment.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    {# --- PAGINATION --- #}
+    <div class="d-flex justify-content-center mt-5 mb-5">
+        {{ knp_pagination_render(posts) }}
+    </div>
+</div>
+
+<style>
+    .hover-shadow {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .hover-shadow:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
+    }
+    .author-link {
+        transition: transform 0.2s ease;
+        z-index: 2;
+    }
+    .author-link:hover {
+        transform: scale(1.05);
+    }
+    .author-link span.badge:hover {
+        background-opacity: 0.9 !important;
+        background-color: #000 !important;
+    }
+    .pagination {
+        margin-bottom: 0;
+        gap: 5px;
+    }
+    .page-item .page-link {
+        border-radius: 50% !important;
+        border: none;
+        margin: 0 2px;
+        color: #666;
+    }
+    .page-item.active .page-link {
+        background-color: #0d6efd;
+        color: white;
+    }
+</style>
+{% endblock %}

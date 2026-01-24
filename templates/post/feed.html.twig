@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Entourage 🐾{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="fas fa-rss text-warning me-2"></i>Fil de mon entourage</h2>
+        <span class="badge bg-secondary rounded-pill">{{ posts|length }} nouvelles publications</span>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            {% for post in posts %}
+                <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-5">
+                    
+                    {# HEADER : Photo de l'auteur #}
+                    <div class="card-header bg-white border-0 py-3 d-flex align-items-center">
+                        <a href="{{ path('app_user_profile', {'pseudo': post.author.pseudo}) }}">
+                            {% if post.author.profilePicture %}
+                                <img src="{{ asset('uploads/profiles/' ~ post.author.profilePicture) }}" 
+                                     class="rounded-circle me-3" 
+                                     style="width: 40px; height: 40px; object-fit: cover;" 
+                                     alt="{{ post.author.pseudo }}">
+                            {% else %}
+                                <img src="https://ui-avatars.com/api/?name={{ post.author.pseudo }}&size=40&background=random" 
+                                     class="rounded-circle me-3">
+                            {% endif %}
+                        </a>
+                        <div>
+                            <a href="{{ path('app_user_profile', {'pseudo': post.author.pseudo}) }}" class="text-dark fw-bold text-decoration-none">
+                                {{ post.author.pseudo }}
+                            </a>
+                            <br>
+                            <small class="text-muted" style="font-size: 0.75rem;">{{ post.date|date('d/m/Y à H:i') }}</small>
+                        </div>
+                    </div>
+
+                    {# IMAGE DU POST #}
+                    {% if post.imageName %}
+                        <a href="{{ path('app_post_show', {id: post.id}) }}">
+                            <img src="{{ vich_uploader_asset(post, 'imageFile') }}" class="img-fluid w-100" style="max-height: 500px; object-fit: cover;">
+                        </a>
+                    {% endif %}
+
+                    {# BODY #}
+                    <div class="card-body">
+                        <p class="card-text">{{ post.description|u.truncate(150, '...') }}</p>
+                    </div>
+
+                    {# FOOTER #}
+                    <div class="card-footer bg-white border-0 pb-3 d-flex justify-content-between">
+                        <a href="{{ path('app_post_like', {id: post.id}) }}" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                            <i class="far fa-heart me-1"></i> {{ post.likes|length }}
+                        </a>
+                        <a href="{{ path('app_post_show', {id: post.id}) }}" class="btn btn-sm btn-primary rounded-pill px-4">
+                            Voir les {{ post.comments|length }} commentaires
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="text-center py-5 bg-white rounded-4 shadow-sm">
+                    <i class="fas fa-user-friends fa-4x text-light mb-3"></i>
+                    <h4 class="text-muted">Votre fil est vide</h4>
+                    <p class="text-secondary">Suivez d'autres membres pour voir leurs publications ici !</p>
+                    <a href="{{ path('app_user_index') }}" class="btn btn-primary rounded-pill mt-3">Découvrir des membres</a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

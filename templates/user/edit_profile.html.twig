@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier mon profil{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-dark text-white py-3">
+                    <h2 class="h5 mb-0"><i class="fas fa-user-edit me-2"></i>Paramètres du profil</h2>
+                </div>
+                <div class="card-body p-4">
+                    
+                    {{ form_start(form) }}
+                    <div class="row">
+                        {# Colonne de gauche : Aperçu de la photo #}
+                        <div class="col-md-4 text-center border-end mb-4 mb-md-0">
+                            <div class="position-relative d-inline-block mb-3">
+                                {% if app.user.profilePicture %}
+                                    <img src="{{ asset('uploads/profiles/' ~ app.user.profilePicture) }}" 
+                                         class="rounded-circle shadow-sm img-thumbnail" 
+                                         style="width: 150px; height: 150px; object-fit: cover;" 
+                                         alt="Ma photo">
+                                    
+                                    <a href="{{ path('app_user_delete_photo') }}" 
+                                       class="btn btn-danger btn-sm position-absolute top-0 start-100 translate-middle rounded-circle"
+                                       title="Supprimer la photo"
+                                       onclick="return confirm('Supprimer votre photo de profil ?')">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                {% else %}
+                                    <img src="https://ui-avatars.com/api/?name={{ app.user.pseudo }}&size=150&background=random" 
+                                         class="rounded-circle shadow-sm" 
+                                         alt="Avatar par défaut">
+                                {% endif %}
+                            </div>
+                            <p class="small text-muted">Votre photo actuelle</p>
+                        </div>
+
+                        {# Colonne de droite : Champs du formulaire #}
+                        <div class="col-md-8 px-lg-5">
+                            <div class="mb-3">
+                                {{ form_label(form.pseudo) }}
+                                {{ form_widget(form.pseudo) }}
+                                {{ form_errors(form.pseudo) }}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form_label(form.email) }}
+                                {{ form_widget(form.email) }}
+                                {{ form_errors(form.email) }}
+                            </div>
+
+                            <div class="mb-4">
+                                {{ form_label(form.profilePicture) }}
+                                {{ form_widget(form.profilePicture) }}
+                                <div class="form-text">Formats acceptés : JPG, PNG. Max 2Mo.</div>
+                                {{ form_errors(form.profilePicture) }}
+                            </div>
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="{{ path('app_user_profile', {'pseudo': app.user.pseudo}) }}" class="btn btn-light rounded-pill px-4">Annuler</a>
+                                <button type="submit" class="btn btn-warning rounded-pill px-4 fw-bold">Enregistrer les modifications</button>
+                            </div>
+                        </div>
+                    </div>
+                    {{ form_end(form) }}
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
